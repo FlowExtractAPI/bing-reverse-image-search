@@ -210,6 +210,7 @@ The Actor saves its progress and picks up where it left off, without repeating o
 | The link is a web page, a missing file, or not a picture | One notice row with `resultType: "guidance"` and a `status` such as `not_an_image` (not charged) | Use the direct image address, or upload the file |
 | The picture is too small or too large | A notice with `too_small` or `too_large` (not charged) | Use a picture between about 16 pixels and 25 megapixels |
 | Only extras are selected (no similar images, no pages) | A summary row with a `hint`, plus the extras you chose — no matches | Select **Visually similar images** and/or **Pages containing this image** |
+| Bing lists no pages for any picture at that moment (rare) | A summary row with 0 pages and a `hint` that says so | Search the picture again later |
 | Bing returned nothing for the picture | A summary row with `status: "no_matches"` (not charged); any related searches read for its best guess are delivered free | Try a sharper, larger version |
 | Bing declined the picture | A notice with `rejected` (not charged) | Try another version; if every picture is declined, run again later |
 | Bing did not answer | A notice with `bing_unavailable` (not charged); the picture is kept for a resume | Run it again later |
