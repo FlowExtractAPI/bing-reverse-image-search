@@ -1,4 +1,4 @@
-**[Bing Reverse Image Search](https://apify.com/dz_omar/bing-reverse-image-search?fpr=smcx63)** takes a picture — an image link or a file you upload — and returns what **Bing** finds for it: Bing's **best guess** of what the picture shows, **hundreds of visually similar images** (full-size URL, size, file type, publish date), the **pages that carry the picture**, **related and shopping searches**, any **text written in the picture**, and an **AI description** with its sources.
+**[Bing Reverse Image Search](https://apify.com/dz_omar/bing-reverse-image-search?fpr=smcx63)** finds similar images and the pages that carry a picture, for **$3 per 1,000 pictures plus $0.03 per 1,000 matches, Apify usage included**. Give it an image link or a file you upload, and it returns what **Bing** finds: its **best guess** of what the picture shows, **hundreds of visually similar images** (full-size URL, size, file type, publish date), the **pages that carry the picture**, **related and shopping searches**, any **text written in the picture**, and an **AI description** with its sources.
 
 Perfect for **photographers and brands** tracing where their images are reused, **e-commerce and marketplace teams** checking product photos, **journalists and researchers** verifying where a picture came from, and **SEO teams** looking for backlink and image-credit opportunities — without a Bing account or an API key.
 
@@ -43,17 +43,17 @@ Running it on Apify gives you **API access**, **scheduling**, **monitoring**, **
 
 ## How much does it cost to run a reverse image search on Bing?
 
-You pay for what you receive, in two parts. A picture is charged once, and only when Bing returns something for it; each similar image or page that carries the picture is charged as a match.
+**1,000 pictures cost $3, and 1,000 matches cost $0.03.** A picture is charged once, and only when Bing returns something for it; each similar image or page that carries the picture is charged as a match. The Apify usage of the run (computing and proxies) is included, and there is no start fee.
 
-| Event | FREE | BRONZE | SILVER | GOLD |
+| Price per 1,000 | No paid plan | Starter | Scale | Business and higher |
 |---|---|---|---|---|
-| Picture searched (once per picture; includes the summary, related and shopping searches, text in the picture and the AI description) | $0.0040 | $0.0030 | $0.0025 | $0.0020 |
-| Match returned (each similar image or page that carries the picture) | $0.0010 | $0.0008 | $0.0006 | $0.0005 |
+| Pictures searched (once per picture; includes the summary, related and shopping searches, text in the picture and the AI description) | $3.00 | $3.00 | $2.50 | $2.00 |
+| Matches returned (each similar image or page that carries the picture) | $0.03 | $0.03 | $0.025 | $0.02 |
 
-- One picture with the defaults (up to 50 similar images and 50 pages) costs about **$0.10** at the highest tier price and **$0.05** on GOLD.
-- A picture that cannot be loaded, that Bing returns nothing for, or that fails, is **never charged**. Notices are never charged.
+- One picture with the defaults (up to 50 similar images and 50 pages) costs at most **$0.006** on Starter and **$0.004** on Business.
+- A picture that cannot be loaded, or that Bing returns nothing for, is **never charged**. If Bing stops answering in the middle of a picture, you pay for that picture and the matches already delivered, nothing more. Notices are never charged.
 - A match is never delivered or charged twice for a picture.
-- Test with a low **Max results per type** first, and set a maximum cost per run in Apify — the Actor sizes the run to fit it.
+- Set a maximum cost per run in Apify, and the Actor fits the run into it. A limit that is too small for all your pictures goes to the first ones, with room for at least 20 matches of each type, instead of to all of them with almost none. The last line of the log says how many pictures were searched.
 
 ## Input and output examples
 
@@ -200,7 +200,7 @@ Yes. Use Apify's integrations, webhooks, the API or the client libraries for Jav
 
 ### What happens if a run is interrupted?
 
-The Actor saves its progress and picks up where it left off, without repeating or re-charging rows it has already delivered.
+The Actor saves its progress and picks up where it left off, without repeating or re-charging rows it has already delivered. The same goes for a run that has ended and that you resurrect, for example with a longer timeout or a higher maximum cost: it searches only the pictures that are still missing.
 
 ### Why did I get fewer results than I asked for, or a notice instead?
 
@@ -211,11 +211,11 @@ The Actor saves its progress and picks up where it left off, without repeating o
 | The picture is too small or too large | A notice with `too_small` or `too_large` (not charged) | Use a picture between about 16 pixels and 25 megapixels |
 | Only extras are selected (no similar images, no pages) | A summary row with a `hint`, plus the extras you chose — no matches | Select **Visually similar images** and/or **Pages containing this image** |
 | Bing lists no pages for any picture at that moment (rare) | A summary row with 0 pages and a `hint` that says so | Search the picture again later |
-| Bing returned nothing for the picture | A summary row with `status: "no_matches"` (not charged); any related searches read for its best guess are delivered free | Try a sharper, larger version |
-| Bing declined the picture | A notice with `rejected` (not charged) | Try another version; if every picture is declined, run again later |
-| Bing did not answer | A notice with `bing_unavailable` (not charged); the picture is kept for a resume | Run it again later |
+| Bing returned nothing for the picture | A summary row with `status: "no_matches"` (not charged); any related searches read for its best guess are delivered and not charged | Try a sharper, larger version |
+| Bing declined the picture | A notice with `rejected` (not charged); if Bing declined every picture, the run ends FAILED | Run again later; only if this picture is declined while others work, try another version |
+| Bing did not answer | A notice with `bing_unavailable`; its `message` says whether matches of the picture were delivered and charged before Bing stopped | Run it again later |
 | The run reached its time limit | A final `time_limit` notice | Raise the run timeout, or search fewer pictures per run |
-| Your maximum cost per run was reached | The run stops after the last row it charged for | Raise the maximum cost per run |
+| Your maximum cost per run was reached | Fewer matches per picture, or only the first pictures; the last line of the log says how many. The extras of a picture you paid for (related searches, text, AI description) are still delivered | Raise the maximum cost per run |
 
 ## Support
 
